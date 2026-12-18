@@ -2,11 +2,20 @@
 
 将 DeepSeek Harness（DSH）的一个会话及其子代理日志迁移到另一个工作区。DSH 目前没有跨工作区移动会话的官方接口，本工具在完全退出 DSH 后离线修改会话日志和工作区注册表。
 
-本仓库包含一个可安装的 DSH Skill 和一个独立的 Node.js 脚本：
+本仓库既是一个可安装的 **DSH 插件组合包**，也包含可手动安装的 **DSH Skill** 和独立的 Node.js 脚本：
 
 ```text
 dsh-session-migrate/
+├── package.json        # DSH 插件清单（dsh.bundle）
+├── cordis.patch.yml    # 注册插件
+├── index.js            # 通过 ctx.skills.registerProvider 提供技能
+├── icon.svg
+├── locale/
+│   ├── en.json
+│   └── zh.json
 ├── SKILL.md
+├── README.md
+├── LICENSE
 └── scripts/
     └── migrate-session.mjs
 ```
@@ -36,9 +45,27 @@ dsh-session-migrate/
 
 不支持的格式或版本会拒绝运行。不要手动编辑 zstd 日志绕过检查。
 
-## 安装为 DSH Skill
+## 安装
 
-### 方式一：从 zip 解压
+### 方式一：DSH 插件（推荐）
+
+在 DSH 的 **Plugins** 页面添加本仓库地址：
+
+```text
+https://github.com/haoxuan662/dsh-session-migrate
+```
+
+安装并启用组合包 **Session migrate** 后，DSH 会通过 `dsh-session-migrate` 技能目录提供本 Skill。也可以在支持 `dsh` 命令的环境中使用（把 `<name>` 换成你的 profile 名，例如 `desktop`）：
+
+```bash
+dsh plugin --profile <name> add github:haoxuan662/dsh-session-migrate
+```
+
+插件只注册技能和脚本，不联网，也不会自动执行迁移。最终迁移仍按 [使用](#使用) 中的流程，在完全退出 DSH 后从外部终端运行脚本。
+
+> 如果之前手动安装过同名的 `<DSH_HOME>/skills/dsh-session-migrate/`，请二选一，避免同时保留插件和手动副本造成混淆。
+
+### 方式二：手动安装 Skill
 
 将本目录放到 DSH 的 skills 目录：
 
@@ -46,9 +73,7 @@ dsh-session-migrate/
 <DSH_HOME>/skills/dsh-session-migrate/
 ```
 
-默认 `<DSH_HOME>` 为 `~/.dsh`。重新打开 DSH 或新开会话后，DSH 会发现这个 skill。
-
-### 方式二：Clone 仓库
+默认 `<DSH_HOME>` 为 `~/.dsh`。重新打开 DSH 或新开会话后，DSH 会发现这个 skill。也可以从 zip 解压，或：
 
 ```bash
 git clone https://github.com/haoxuan662/dsh-session-migrate.git "<DSH_HOME>/skills/dsh-session-migrate"
@@ -56,7 +81,7 @@ git clone https://github.com/haoxuan662/dsh-session-migrate.git "<DSH_HOME>/skil
 
 ## 使用
 
-在技能目录下运行脚本；Windows 建议使用 Node 22+ 的绝对路径。
+下面的命令以仓库根目录为例；如果通过插件安装，请让已加载技能的 DSH 会话给出 `scripts/migrate-session.mjs` 的绝对路径，或把仓库克隆到本地后进入仓库目录。Windows 建议使用 Node 22+ 的绝对路径。
 
 ```bash
 # 查看工作区
@@ -132,6 +157,13 @@ DSH 没有跨工作区移动会话的 API。一个会话的归属由三处数据
 - 若 `header.cwd` 与源工作区路径不一致，脚本会停止；不要在外部手动改动后继续迁移。
 - 若因缓存导致界面标题异常，重启 DSH 后即可重建。
 
+## 插件说明
+
+- 插件入口 `index.js` 只注册名为 `dsh-session-migrate` 的 Skill provider，不修改配置、不联网、不执行脚本。
+- Skill 正文来自仓库根目录的 `SKILL.md`（加载时去掉 YAML frontmatter），资源目录指向包根，因此技能中引用的 `scripts/migrate-session.mjs` 可以直接解析。
+- 插件显示名称和描述来自 `locale/en.json`、`locale/zh.json`；未提供 `meta.detail`，详情页回退到本 README。
+- 禁用或卸载组合包后，DSH 不再提供该 Skill；已经创建的迁移备份和会话日志不受影响。
+
 ## 测试说明
 
 本工具在发布前在隔离的临时 `DSH_HOME` 中测试了以下内容：
@@ -143,6 +175,8 @@ DSH 没有跨工作区移动会话的 API。一个会话的归属由三处数据
 - 从备份撤销并恢复原状态；
 - `--no-subagents` 模式；
 - 真实数据上的只读预演（未修改真实日志）。
+
+插件入口还通过 Node.js mock 的 `ctx.skills.registerProvider` 测试了 `list` / `get`，确认返回的技能名称、正文和资源目录正确。
 
 ## 许可证
 

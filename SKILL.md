@@ -72,4 +72,16 @@ DeepSeek Harness 没有跨工作区移动会话的官方接口。会话归属由
 
 ## 安装与分享
 
-将本目录（含 `SKILL.md` 和 `scripts/`）放到 `<DSH_HOME>/skills/dsh-session-migrate/`，新开 DSH 会话后即可被发现；对外分享可整体打包为 zip。
+### 作为 DSH 插件安装（推荐）
+
+在 DSH 的 **Plugins** 页面添加 `https://github.com/haoxuan662/dsh-session-migrate`，或使用 CLI（把 `<name>` 换成你的 profile 名，例如 `desktop`）：
+
+```bash
+dsh plugin --profile <name> add github:haoxuan662/dsh-session-migrate
+```
+
+安装并启用组合包 **Session migrate** 后，DSH 会通过 `dsh-session-migrate` 技能目录提供本技能。插件只注册技能和脚本，不会自动执行迁移；最终 `--apply` 仍需在 DSH 完全退出后从外部终端执行。
+
+### 手动安装 Skill
+
+将包含 `SKILL.md` 和 `scripts/` 的本目录放到 `<DSH_HOME>/skills/dsh-session-migrate/`，新开 DSH 会话后即可被发现。若已安装插件，请不要同时保留同名手动副本，插件方式与手动方式二选一即可。对外分享可整体打包为 zip。

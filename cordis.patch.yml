@@ -1,0 +1,4 @@
+- insert:
+    - id: dsh-session-migrate
+      name: dsh-session-migrate
+      config: {}

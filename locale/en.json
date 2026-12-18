@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Session migrate",
+    "description": "Register the dsh-session-migrate skill for moving a DeepSeek Harness session and its subagent logs to another workspace. After enabling, ask the agent to use the skill for a dry run, then run the final migration from an external terminal after DSH fully exits. The plugin only provides the skill and script; it makes no network requests and does not move sessions automatically."
+  }
+}
